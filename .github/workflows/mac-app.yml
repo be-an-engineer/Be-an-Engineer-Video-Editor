@@ -1,0 +1,39 @@
+name: Mac app
+
+# Builds the .dmg (Apple Silicon and Intel). Every run keeps the .dmg files as a
+# download on the run page; a tag like v0.2.0 also puts them on a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build the app
+        run: npm run dist:mac -- --publish never
+        env:
+          # Shown in the Agent tab as the MCP registration command.
+          BEE_BRIDGE_PATH: $HOME/be-an-engineer-video-editor/bridge/server.mjs
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: be-an-engineer-video-editor-mac
+          path: release/*.dmg
+          if-no-files-found: error
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.dmg

@@ -1,0 +1,9 @@
+node_modules
+dist
+release
+*.log
+.DS_Store
+test-output
+.preview.log
+.backup
+public/fonts/ZYElegant.ttf

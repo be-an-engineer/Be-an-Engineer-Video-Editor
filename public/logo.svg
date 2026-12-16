@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Be an Engineer">
+  <!-- Cog ring echoing the brand mark, with a bite taken out (the "C") -->
+  <g fill="none" stroke="#12b5cb" stroke-width="3.2" stroke-linejoin="round">
+    <path d="M24 5.5 a18.5 18.5 0 1 0 13.1 5.4" stroke-linecap="round"/>
+    <path d="M24 3.2v4M24 40.8v4M45 24h-4M3 24h4
+             M38.9 9.1l-2.8 2.8M9.1 38.9l2.8-2.8
+             M38.9 38.9l-2.8-2.8M9.1 9.1l2.8 2.8" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="8.5"/>
+  </g>
+</svg>

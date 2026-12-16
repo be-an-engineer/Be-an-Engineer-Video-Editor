@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Nocturne Glass — dark-first, neuro-ergonomic tokens.
+
+   Depth is built from luminance, not drop shadows (shadows vanish on dark):
+     Z0  --color-bg       stage / canvas base           #0B0F17
+     Z1  --color-panel    panels, header, timeline      #111726
+     Z2  .glass           menus, dialogs, toasts        white 5–12 % + blur 16px
+     Z3  .lit / focus     specular 1px border, playhead, selection (cyan)
+
+   Text is a muted white (#E6E8EE), never #FFFFFF, to avoid halation.
+   Cyan is the single "state" accent (focus, playback, selection); amber is
+   reserved for warnings and agent work. No purple/pink AI gradients.
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* surfaces: window chrome → islands → raised */
+  --color-window: #07090d;
+  --color-bg: #0b0e14;
+  --color-panel: #11151e;
+  --color-panel-2: #171c27;
+  --color-raised: #1d2330;
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-strong: rgb(255 255 255 / 0.13);
+
+  /* text */
+  --color-text: #e6e8ee;
+  --color-muted: #9098ab;
+  --color-faint: #6d768b;
+  --color-fold: #525b6e;
+
+  /* accents */
+  --color-sky: #1fc4d8;      /* cyan: focus, playback, primary action */
+  --color-paper: #e6e8ee;    /* high-emphasis neutral (primary buttons) */
+  --color-ink: #0b0f17;
+  --color-navy: #0d5966;
+  --color-ok: #3ccb8b;
+  --color-bad: #f06a6a;
+  --color-warn: #fa903e;     /* amber: warnings, agent at work */
+  --color-tack: #2bb3a8;
+  --color-rec: #ff4d5e;
+
+  /* timeline clip families */
+  --color-c-video: #4c8dff;
+  --color-c-music: #34d399;
+  --color-c-voice: #60a5fa;
+  --color-c-sfx: #fbbf24;
+  --color-c-title: #f59e0b;
+  --color-c-caption: #a78bfa;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-window);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    letter-spacing: -0.003em;
+    font-feature-settings: "cv11", "ss01", "ss03";
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+  input, textarea, select { user-select: text; }
+  :focus-visible { outline: 2px solid rgb(18 181 203 / 0.7); outline-offset: 1px; }
+  ::selection { background: rgb(18 181 203 / 0.35); }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239098ab' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+  }
+  option { background: var(--color-panel-2); color: var(--color-text); }
+
+  input[type="checkbox"] { accent-color: var(--color-sky); }
+
+  input[type="color"] { -webkit-appearance: none; appearance: none; padding: 0; }
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+  input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
+
+  /* Range: cyan fill up to --p (set inline), dim track after it. */
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; background: transparent; height: 18px; width: 100%; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px; border-radius: 99px;
+    background: linear-gradient(90deg, var(--color-sky) var(--p, 0%), rgb(255 255 255 / 0.12) var(--p, 0%));
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%;
+    background: var(--color-text);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.5);
+    transition: box-shadow 150ms ease;
+  }
+  input[type="range"]:hover::-webkit-slider-thumb,
+  input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 0 0 4px rgb(18 181 203 / 0.25);
+  }
+  input[type="range"]:focus-visible { outline: none; }
+}
+
+/* Small mono caption used for section titles. */
+@utility label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+/* Tiny caps, used sparingly (timeline lane names, badges). */
+@utility caps {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+/* A floating island: the panels of the workspace. */
+@utility island {
+  background: var(--color-panel);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* Z2 — frosted glass. Glass is optics, not colour: it borrows and softens
+   what's behind it. White alpha stays under 15 %, blur 12–20 px. */
+@utility glass {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.05)),
+    rgb(17 23 38 / 0.66);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-top-color: rgb(255 255 255 / 0.18);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 2px 6px rgb(0 0 0 / 0.3),
+    0 24px 64px -24px rgb(0 0 0 / 0.8);
+}
+
+/* Z3 — specular lit border without the glass fill. */
+@utility lit {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-top-color: rgb(255 255 255 / 0.18);
+}
+
+/* Z1 raised surface: luminance step + a hairline of top light. */
+@utility raised {
+  background: var(--color-panel);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035);
+}
+
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+
+@utility checker {
+  background-color: #0e131d;
+  background-image: linear-gradient(45deg, #131a27 25%, transparent 25%), linear-gradient(-45deg, #131a27 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #131a27 75%), linear-gradient(-45deg, transparent 75%, #131a27 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* ── Stage (Z0) with soft radial light wells that signal state ─────────── */
+.stage {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(55% 45% at 18% 12%, rgb(60 90 150 / 0.10), transparent 70%),
+    radial-gradient(50% 55% at 88% 92%, rgb(40 60 110 / 0.12), transparent 72%),
+    var(--color-bg);
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(45% 40% at 50% 55%, rgb(18 181 203 / 0.09), transparent 70%);
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out-soft);
+}
+[data-playing="true"] .stage::before { opacity: 1; }
+
+@keyframes rec-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 77 94 / 0.55); } 50% { box-shadow: 0 0 0 6px rgb(255 77 94 / 0); } }
+.rec-pulse { animation: rec-pulse 1.4s ease-out infinite; }
+
+@keyframes eq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.eq > span { transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
+.eq > span:nth-child(2) { animation-delay: -0.3s; }
+.eq > span:nth-child(3) { animation-delay: -0.6s; }
+
+/* ── Zen compression: while playing, peripheral panels drop to ~38 % so the
+   eye stays on the picture. Hover or focus brings a panel straight back. ── */
+.zen { transition: opacity 600ms var(--ease-out-soft); }
+[data-playing="true"] .zen:not(:hover):not(:focus-within) { opacity: 0.38; }
+
+/* ── Status bar: ambient cyan edge in the periphery during playback ─────── */
+.statusbar { transition: box-shadow 700ms var(--ease-out-soft), border-color 700ms var(--ease-out-soft); }
+[data-playing="true"] .statusbar {
+  border-top-color: rgb(18 181 203 / 0.45);
+  box-shadow: 0 -10px 28px -14px rgb(18 181 203 / 0.55);
+}
+
+.playhead-glow { box-shadow: 0 0 10px 1px rgb(18 181 203 / 0.45); }
+
+@keyframes indeterminate { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 1;    transform: scale(1.04); }
+}
+.anim-rise { animation: rise-in 260ms var(--ease-out-soft) both; }
+.anim-fade { animation: fade-in 200ms ease both; }
+.anim-breathe { animation: breathe 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise, .anim-fade, .anim-breathe { animation: none; }
+  .zen, .statusbar, .stage::before { transition: none; }
+}
+
+/* Caption and label fonts (local files, so export never waits on the network).
+   ZYElegant.ttf is a licensed font kept out of git; without it captions use Fira Sans. */
+@font-face { font-family: "ZY Elegant"; src: url("/fonts/ZYElegant.ttf") format("truetype"), url("/fonts/FiraSans-SemiBold.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Fira Sans"; src: url("/fonts/FiraSans-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }

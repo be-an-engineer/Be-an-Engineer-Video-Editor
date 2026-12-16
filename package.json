@@ -1,0 +1,79 @@
+{
+  "name": "be-an-engineer-video-editor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Be an Engineer Video Editor — local-first, AI-native short-form video editor that runs in the browser.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "start": "vite preview",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "e2e": "node scripts/e2e.mjs --bridge",
+    "e2e:full": "node scripts/e2e.mjs --bridge --transcribe",
+    "bridge": "node bridge/server.mjs",
+    "app": "npm run build && electron .",
+    "dist:mac": "npm run build && electron-builder --mac"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "idb-keyval": "^6.3.0",
+    "immer": "^11.2.10",
+    "mediabunny": "^1.65.2",
+    "puppeteer-core": "^25.17.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0",
+    "ws": "^8.22.2",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "main": "electron/main.cjs",
+  "author": "Be an Engineer",
+  "build": {
+    "appId": "com.thebeanengineer.videoeditor",
+    "productName": "Be an Engineer Video Editor",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.video",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Records voiceovers onto the timeline."
+      },
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
+    },
+    "dmg": {
+      "title": "Be an Engineer Video Editor"
+    }
+  }
+}
